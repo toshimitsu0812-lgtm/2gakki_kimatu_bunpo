@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>準動詞マスター・クエスト | 不定詞・動名詞・分詞 攻略アプリ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* カスタムアニメーション */
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 10px 25px -5px rgba(217, 119, 6, 0.25), 0 0 0 2px rgba(245, 158, 11, 0.5); }
+            50% { box-shadow: 0 15px 35px -5px rgba(217, 119, 6, 0.45), 0 0 0 3px rgba(245, 158, 11, 0.85); }
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-28px) scale(1.15); opacity: 0; }
+        }
+
+        .animate-pop { animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-shake { animation: shake 0.35s ease-in-out; }
+        .fever-border { animation: pulseGlow 1.2s infinite; border-color: #f59e0b !important; }
+        .floating-score { animation: floatUp 0.75s ease-out forwards; pointer-events: none; }
+
+        /* スクロールバー装飾（ライトモード用） */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-900">
+
+    <!-- ヘッダー -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 sm:px-4 py-2.5 sm:py-3 shadow-sm">
+        <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 sm:gap-2.5 cursor-pointer" onclick="app.goHome()">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center font-black text-white text-base sm:text-lg shadow-sm shrink-0">
+                    V
+                </div>
+                <div>
+                    <h1 class="font-black text-xs sm:text-base tracking-tight text-slate-900 leading-tight">
+                        準動詞マスター・クエスト
+                    </h1>
+                    <p class="text-[10px] sm:text-xs text-slate-500 font-semibold">不定詞・動名詞・分詞 語法攻略</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-3">
+                <!-- ランク＆XP表示 -->
+                <div class="hidden sm:flex flex-col items-end bg-slate-50 border border-slate-200 rounded-xl px-3 py-1">
+                    <div class="flex items-center gap-1.5">
+                        <span id="header-rank-badge" class="text-[11px] font-extrabold text-amber-600">見習い学習者</span>
+                        <span class="text-[11px] text-slate-300">|</span>
+                        <span id="header-xp" class="text-xs font-black text-emerald-600">0 XP</span>
+                    </div>
+                    <div class="w-28 h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1">
+                        <div id="header-xp-bar" class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- 暗記カード帳ボタン -->
+                <button onclick="app.openReferenceModal()" class="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs sm:text-sm font-extrabold transition active:scale-95 shadow-sm">
+                    <span>📖</span>
+                    <span>暗記カード帳</span>
+                </button>
+
+                <!-- サウンド切替ボタン -->
+                <button id="sound-toggle-btn" onclick="app.toggleSound()" title="効果音 ON/OFF" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 transition active:scale-95">
+                    🔊
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ領域 -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 flex flex-col justify-center">
+
+        <!-- ==================== 1. ホーム画面 ==================== -->
+        <section id="screen-home" class="space-y-5 sm:space-y-6 animate-pop">
+            <!-- ステータスバー -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5 w-full sm:w-auto">
+                    <div id="home-rank-icon" class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-2xl shadow-sm shrink-0">
+                        🔰
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-slate-500">現在の称号</span>
+                            <span id="home-rank-title" class="text-sm sm:text-base font-black text-amber-600">見習い学習者</span>
+                        </div>
+                        <div class="flex items-center gap-2 mt-1.5">
+                            <div class="flex-1 sm:w-44 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                                <div id="home-xp-bar" class="h-full bg-gradient-to-r from-blue-600 via-indigo-500 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                            <span id="home-xp-text" class="text-xs font-extrabold text-slate-600">0 / 200 XP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 sm:gap-2.5 w-full sm:w-auto text-center">
+                    <div class="bg-emerald-50/70 rounded-xl px-2.5 sm:px-3 py-2 border border-emerald-200/80">
+                        <div class="text-[10px] text-emerald-700 font-bold">総正解数</div>
+                        <div id="stat-total-correct" class="text-base sm:text-lg font-black text-emerald-600">0</div>
+                    </div>
+                    <div class="bg-indigo-50/70 rounded-xl px-2.5 sm:px-3 py-2 border border-indigo-200/80">
+                        <div class="text-[10px] text-indigo-700 font-bold">正答率</div>
+                        <div id="stat-accuracy" class="text-base sm:text-lg font-black text-indigo-600">0%</div>
+                    </div>
+                    <div class="bg-rose-50/70 rounded-xl px-2.5 sm:px-3 py-2 border border-rose-200/80">
+                        <div class="text-[10px] text-rose-700 font-bold">要復習</div>
+                        <div id="stat-weak-count" class="text-base sm:text-lg font-black text-rose-600">0問</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 1: 出題カテゴリー選択 -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs sm:text-sm font-black tracking-wide text-slate-800 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-blue-600 text-white inline-flex items-center justify-center text-xs font-black">1</span>
+                        出題範囲（カテゴリー）を選択
+                    </h2>
+                    <span id="category-question-count" class="text-xs text-slate-600 font-bold bg-white px-2.5 py-1 rounded-lg border border-slate-200">対象問題数: 54問</span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5" id="category-buttons">
+                    <button data-cat="all" onclick="app.selectCategory('all')" class="cat-btn p-3.5 rounded-2xl border-2 text-left transition-all bg-indigo-50 border-indigo-500 shadow-sm active:scale-[0.98]">
+                        <div class="text-xl mb-1">🔥</div>
+                        <div class="font-black text-sm text-indigo-950">全範囲ミックス</div>
+                        <div class="text-[11px] text-indigo-700 font-semibold mt-0.5">テスト本番形式</div>
+                    </button>
+
+                    <button data-cat="infinitive" onclick="app.selectCategory('infinitive')" class="cat-btn p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-blue-400 text-left transition-all active:scale-[0.98]">
+                        <div class="text-xl mb-1">🎯</div>
+                        <div class="font-black text-sm text-slate-900">不定詞</div>
+                        <div class="text-[11px] text-blue-600 font-semibold mt-0.5">to do / O+原形</div>
+                    </button>
+
+                    <button data-cat="gerund" onclick="app.selectCategory('gerund')" class="cat-btn p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-400 text-left transition-all active:scale-[0.98]">
+                        <div class="text-xl mb-1">⚡</div>
+                        <div class="font-black text-sm text-slate-900">動名詞</div>
+                        <div class="text-[11px] text-emerald-600 font-semibold mt-0.5">MEGAFEPS / to+ing</div>
+                    </button>
+
+                    <button data-cat="participle" onclick="app.selectCategory('participle')" class="cat-btn p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-amber-400 text-left transition-all active:scale-[0.98]">
+                        <div class="text-xl mb-1">🧩</div>
+                        <div class="font-black text-sm text-slate-900">分詞</div>
+                        <div class="text-[11px] text-amber-600 font-semibold mt-0.5">感情 / SVOC / 構文</div>
+                    </button>
+
+                    <button data-cat="weak" onclick="app.selectCategory('weak')" class="cat-btn col-span-2 sm:col-span-1 p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-rose-400 text-left transition-all active:scale-[0.98]">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xl mb-1">❤️‍🩹</span>
+                            <span id="weak-badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200">0問</span>
+                        </div>
+                        <div class="font-black text-sm text-slate-900">弱点克服</div>
+                        <div class="text-[11px] text-rose-600 font-semibold mt-0.5">ミスした問題のみ</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 2: ゲームモード選択 -->
+            <div class="space-y-3">
+                <h2 class="text-xs sm:text-sm font-black tracking-wide text-slate-800 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-emerald-600 text-white inline-flex items-center justify-center text-xs font-black">2</span>
+                    ゲームモードを選んでスタート！
+                </h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                    <!-- タイムアタックモード -->
+                    <button onclick="app.startGame('timeattack')" class="group relative overflow-hidden rounded-2xl p-4 sm:p-5 text-left bg-white border-2 border-amber-300 hover:border-amber-500 hover:bg-amber-50/40 transition-all shadow-sm hover:shadow-md active:scale-[0.99]">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-500 text-white mb-2 shadow-sm">
+                                    60秒コンボバトル
+                                </span>
+                                <h3 class="text-lg sm:text-xl font-black text-slate-900 group-hover:text-amber-700 transition">
+                                    ⏱️ タイムアタック
+                                </h3>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed font-medium">
+                                    制限時間60秒で連続正解を狙え！5コンボごとに<span class="text-amber-600 font-extrabold">+2秒ボーナス</span>＆スコア倍率アップ！
+                                </p>
+                            </div>
+                            <span class="text-3xl group-hover:scale-110 transition-transform">🔥</span>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-amber-100 flex items-center justify-between text-xs font-extrabold text-amber-700">
+                            <span>ハイスコア: <span id="best-timeattack-score">0</span> pts</span>
+                            <span class="group-hover:translate-x-1 transition-transform">プレイ開始 →</span>
+                        </div>
+                    </button>
+
+                    <!-- ステージ攻略モード -->
+                    <button onclick="app.startGame('stage')" class="group relative overflow-hidden rounded-2xl p-4 sm:p-5 text-left bg-white border-2 border-blue-300 hover:border-blue-600 hover:bg-blue-50/40 transition-all shadow-sm hover:shadow-md active:scale-[0.99]">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-black bg-blue-600 text-white mb-2 shadow-sm">
+                                    全10問・じっくり解説
+                                </span>
+                                <h3 class="text-lg sm:text-xl font-black text-slate-900 group-hover:text-blue-700 transition">
+                                    🎓 ステージ攻略モード
+                                </h3>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed font-medium">
+                                    1問ごとに「なぜその形になるのか」の語法公式と解説を表示。確実に知識を定着させたいときに最適！
+                                </p>
+                            </div>
+                            <span class="text-3xl group-hover:scale-110 transition-transform">📘</span>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-blue-100 flex items-center justify-between text-xs font-extrabold text-blue-700">
+                            <span>時間制限なし・PCキー[1-4]対応</span>
+                            <span class="group-hover:translate-x-1 transition-transform">プレイ開始 →</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 2. クイズプレイ画面 ==================== -->
+        <section id="screen-play" class="hidden space-y-4">
+            <!-- 上部HUD（タイマー / 進捗 / スコア / コンボ） -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2 sm:gap-3 shadow-sm">
+                <button onclick="app.quitGame()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700 border border-slate-200 transition active:scale-95 shrink-0">
+                    ✕ 中断
+                </button>
+
+                <!-- タイムアタック用タイマー OR ステージ進捗 -->
+                <div id="hud-center" class="flex-1 max-w-xs mx-auto text-center">
+                    <div id="hud-timer-box" class="hidden">
+                        <div class="flex items-center justify-center gap-1.5">
+                            <span class="text-xs font-bold text-slate-500">残り</span>
+                            <span id="hud-timer-text" class="text-lg sm:text-xl font-black text-amber-600 tabular-nums">60.0</span>
+                            <span class="text-xs font-bold text-slate-500">秒</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mt-1">
+                            <div id="hud-timer-bar" class="h-full bg-gradient-to-r from-rose-500 via-amber-500 to-emerald-500 transition-all duration-100" style="width: 100%"></div>
+                        </div>
+                    </div>
+
+                    <div id="hud-stage-box" class="hidden">
+                        <div class="text-xs font-extrabold text-blue-700">
+                            問題 <span id="hud-q-current" class="text-base font-black text-slate-900">1</span> / <span id="hud-q-total">10</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mt-1">
+                            <div id="hud-stage-bar" class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 transition-all duration-300" style="width: 10%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- スコア＆コンボ -->
+                <div class="flex items-center gap-2 sm:gap-3 relative shrink-0">
+                    <div id="combo-badge" class="hidden px-2 sm:px-2.5 py-1 rounded-xl bg-amber-100 border border-amber-300 text-amber-800 text-[11px] sm:text-xs font-black">
+                        <span id="hud-combo">0</span> COMBO!
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[10px] text-slate-500 font-extrabold">SCORE</div>
+                        <div id="hud-score" class="text-base sm:text-lg font-black text-slate-900 tabular-nums">0</div>
+                    </div>
+                    <div id="floating-score-container" class="absolute -top-4 right-0"></div>
+                </div>
+            </div>
+
+            <!-- 問題カード -->
+            <div id="question-card" class="bg-white border-2 border-slate-200 rounded-3xl p-4 sm:p-8 shadow-md transition-all relative">
+                <!-- カテゴリータグ & 和訳ヒント切替 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <span id="q-category-tag" class="px-2.5 sm:px-3 py-1 rounded-full text-xs font-extrabold bg-blue-50 text-blue-700 border border-blue-200">
+                            不定詞
+                        </span>
+                        <span id="q-type-tag" class="px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                            語法パターン
+                        </span>
+                    </div>
+
+                    <button onclick="app.toggleHint()" class="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition flex items-center gap-1.5 active:scale-95">
+                        <span>💡</span>
+                        <span id="hint-toggle-label">和訳ヒントを表示</span>
+                    </button>
+                </div>
+
+                <!-- 問題文 -->
+                <div class="my-4 sm:my-6">
+                    <p id="q-prompt" class="text-lg sm:text-2xl md:text-3xl font-extrabold text-slate-900 leading-snug tracking-tight">
+                        I avoided ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) him at the station.
+                    </p>
+                    <p id="q-hint" class="hidden mt-3.5 text-sm sm:text-base text-amber-900 font-semibold bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5">
+                        意味：私は駅で彼に会うのを避けた。
+                    </p>
+                </div>
+
+                <!-- 4択ボタン -->
+                <div id="choices-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 mt-5 sm:mt-6">
+                    <!-- JSで動的に生成 -->
+                </div>
+
+                <!-- 解説エリア（回答後に表示） -->
+                <div id="feedback-box" class="hidden mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-slate-200 animate-pop">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="space-y-2 flex-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="fb-status-badge" class="px-3 py-1 rounded-lg text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                    ⭕ 正解！
+                                </span>
+                            </div>
+                            <!-- 高コントラスト公式ボックス -->
+                            <div class="bg-sky-50 border-l-4 border-sky-600 rounded-r-xl px-3.5 py-2">
+                                <span id="fb-formula" class="text-sm sm:text-base font-black text-sky-900">
+                                    avoid + 〜ing
+                                </span>
+                            </div>
+                            <p id="fb-explanation" class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed">
+                                avoid は目的語に動名詞（〜ing）のみをとる動詞（MEGAFEPS）です。
+                            </p>
+                        </div>
+
+                        <button id="next-q-btn" onclick="app.nextQuestion()" class="w-full sm:w-auto shrink-0 px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black text-sm shadow-md transition active:scale-95">
+                            次の問題へ [Enter] →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. リザルト画面 ==================== -->
+        <section id="screen-result" class="hidden space-y-6 animate-pop">
+            <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-8 text-center shadow-md space-y-6">
+                <div>
+                    <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-amber-50 border-2 border-amber-200 mb-3 shadow-sm">
+                        <span id="res-rank-letter" class="text-4xl sm:text-5xl font-black text-amber-600">S</span>
+                    </div>
+                    <h2 id="res-title" class="text-xl sm:text-3xl font-black text-slate-900">クエストクリア！</h2>
+                    <p id="res-subtitle" class="text-xs sm:text-sm text-slate-600 font-medium mt-1">素晴らしい語法センスです！</p>
+                </div>
+
+                <!-- スコア・統計カード -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 max-w-2xl mx-auto">
+                    <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3 sm:p-3.5">
+                        <div class="text-xs text-amber-800 font-bold">スコア</div>
+                        <div id="res-score" class="text-xl sm:text-2xl font-black text-amber-600 mt-1">0</div>
+                    </div>
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3 sm:p-3.5">
+                        <div class="text-xs text-emerald-800 font-bold">正答率</div>
+                        <div id="res-accuracy" class="text-xl sm:text-2xl font-black text-emerald-600 mt-1">0%</div>
+                    </div>
+                    <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-3 sm:p-3.5">
+                        <div class="text-xs text-blue-800 font-bold">最大コンボ</div>
+                        <div id="res-max-combo" class="text-xl sm:text-2xl font-black text-blue-600 mt-1">0</div>
+                    </div>
+                    <div class="bg-purple-50/70 border border-purple-200 rounded-2xl p-3 sm:p-3.5">
+                        <div class="text-xs text-purple-800 font-bold">獲得XP</div>
+                        <div id="res-gained-xp" class="text-xl sm:text-2xl font-black text-purple-600 mt-1">+0 XP</div>
+                    </div>
+                </div>
+
+                <!-- 今回間違えた問題リスト -->
+                <div id="res-missed-section" class="hidden text-left max-w-2xl mx-auto bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-sm font-black text-rose-800 flex items-center gap-1.5">
+                            <span>📌</span> 今回ミスした要復習ポイント（<span id="res-missed-count">0</span>問）
+                        </h3>
+                        <button onclick="app.retryMissedFromResult()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs transition shadow-sm active:scale-95">
+                            この問題だけ今すぐ復習 →
+                        </button>
+                    </div>
+                    <div id="res-missed-list" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                        <!-- JSで挿入 -->
+                    </div>
+                </div>
+
+                <!-- アクションボタン -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                    <button onclick="app.restartSameMode()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black text-sm shadow-md transition active:scale-95">
+                        🔄 もう一度挑戦する
+                    </button>
+                    <button onclick="app.goHome()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-sm border border-slate-300 transition active:scale-95">
+                        🏠 ホームに戻る
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== 4. 暗記カード帳モーダル ==================== -->
+    <div id="modal-reference" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white border border-slate-200 rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl animate-pop">
+            <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base sm:text-xl font-black text-slate-900 flex items-center gap-2">
+                        <span>📖</span> 準動詞 暗記カード帳（重要公式まとめ）
+                    </h2>
+                    <p class="text-xs text-slate-500 font-semibold mt-0.5">テスト前に必ず押さえるべき動詞・構文パターン一覧</p>
+                </div>
+                <button onclick="app.closeReferenceModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black flex items-center justify-center border border-slate-200 shrink-0">
+                    ✕
+                </button>
+            </div>
+
+            <!-- 検索バー＆タブ切替 -->
+            <div class="px-4 pt-3 border-b border-slate-200 bg-slate-50/70 space-y-2">
+                <div class="relative">
+                    <input type="text" id="ref-search-input" oninput="app.filterRefContent(this.value)" placeholder="動詞や意味で検索（例: avoid, look forward, 助ける, 慣れている...）" class="w-full pl-9 pr-4 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500 font-medium">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+                </div>
+                <div class="flex gap-2 overflow-x-auto">
+                    <button onclick="app.switchRefTab('infinitive')" id="ref-tab-infinitive" class="ref-tab px-4 py-2 text-xs sm:text-sm font-black border-b-2 border-blue-600 text-blue-700 whitespace-nowrap">
+                        🎯 不定詞 (to do / 原形)
+                    </button>
+                    <button onclick="app.switchRefTab('gerund')" id="ref-tab-gerund" class="ref-tab px-4 py-2 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+                        ⚡ 動名詞 (〜ing)
+                    </button>
+                    <button onclick="app.switchRefTab('participle')" id="ref-tab-participle" class="ref-tab px-4 py-2 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+                        🧩 分詞 (〜ing / p.p.)
+                    </button>
+                </div>
+            </div>
+
+            <!-- カード一覧 -->
+            <div id="ref-content" class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1 text-sm bg-slate-50/40">
+                <!-- JSで動的に描画 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- カスタム通知トースト（alert()の代替） -->
+    <div id="toast-message" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-xl animate-pop whitespace-nowrap">
+    </div>
+
+    <script>
+        /**
+         * Web Audio API を用いたシンセサイザー効果音システム（外部音声ファイル不要）
+         */
+        class SoundFX {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            playCorrect(combo = 1) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                const baseFreq = Math.min(523.25 * Math.pow(1.04, Math.min(combo, 12)), 987.77);
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(baseFreq, now);
+                osc.frequency.setValueAtTime(baseFreq * 1.25, now + 0.08);
+
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.28);
+            }
+
+            playWrong() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(165, now);
+                osc.frequency.linearRampToValueAtTime(110, now + 0.25);
+
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.28);
+            }
+
+            playLevelUp() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, idx) => {
+                    const now = this.ctx.currentTime + idx * 0.09;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                });
+            }
+        }
+
+        /**
+         * 全54問の高品質問題データベース（語法パターン直感クイズ＋実戦文脈問題）
+         */
+        const QUESTION_BANK = [
+            // ================= 不定詞 (infinitive) =================
+            {
+                id: 'inf_01',
+                category: 'infinitive',
+                type: '語法パターン',
+                prompt: 'help + O + [ ___ ]（Oが〜するのを助ける）',
+                hint: 'help は目的語 O の後ろに原形不定詞（または to do）をとります。',
+                choices: ['原形 (to 原形)', '〜ing のみ', 'p.p. のみ', 'being + p.p.'],
+                answer: 0,
+                formula: 'help + O + (to) 原形',
+                explanation: 'help は「help O 原形」または「help O to do」の形をとり、Oが〜するのを助けるという意味になります。'
+            },
+            {
+                id: 'inf_02',
+                category: 'infinitive',
+                type: '実戦穴埋め',
+                prompt: 'Could you help me (      ) this heavy box?',
+                hint: 'この重い箱を運ぶのを手伝っていただけませんか？',
+                choices: ['carry', 'carrying', 'carried', 'to carrying'],
+                answer: 0,
+                formula: 'help + O + (to) 原形',
+                explanation: 'help + O + 原形不定詞 の形です。carry（運ぶ）の原形が入ります。'
+            },
+            {
+                id: 'inf_03',
+                category: 'infinitive',
+                type: '語法パターン',
+                prompt: 'seem + [ ___ ]（〜するようだ／Cのようだ）',
+                hint: 'seem の後ろに動詞を続けるときの形は？',
+                choices: ['to do (または C)', '〜ing のみ', '原形のみ', 'from 〜ing'],
+                answer: 0,
+                formula: 'seem + to do / seem + C',
+                explanation: 'seem は「seem + 形容詞/名詞(C)」または「seem + to do」で「〜のようだ」を表します。'
+            },
+            {
+                id: 'inf_04',
+                category: 'infinitive',
+                type: '実戦穴埋め',
+                prompt: 'She seemed (      ) the news already.',
+                hint: '彼女はすでにその知らせを知っているようだった。',
+                choices: ['to know', 'knowing', 'know', 'known'],
+                answer: 0,
+                formula: 'seem + to do',
+                explanation: 'seem の後ろに動詞を続ける場合は to不定詞（to know）を使います。'
+            },
+            {
+                id: 'inf_05',
+                category: 'infinitive',
+                type: '実戦穴埋め',
+                prompt: 'My parents do not allow me (      ) out late at night.',
+                hint: '両親は私が夜遅くに外出するのを許してくれない。',
+                choices: ['to go', 'going', 'go', 'gone'],
+                answer: 0,
+                formula: 'allow + O + to do',
+                explanation: 'allow + O + to do で「Oが〜するのを許す」。want / tell / ask / advise / enable と同じ重要型です。'
+            },
+            {
+                id: 'inf_06',
+                category: 'infinitive',
+                type: '実戦穴埋め',
+                prompt: 'The new software enables us (      ) data much faster.',
+                hint: 'その新しいソフトのおかげで、私たちはデータをはるかに速く処理できる。',
+                choices: ['to process', 'processing', 'process', 'processed'],
+                answer: 0,
+                formula: 'enable + O + to do',
+                explanation: 'enable + O + to do で「Oが〜できるようにする」という超頻出の無生物主語構文です。'
+            },
+            {
+                id: 'inf_07',
+                category: 'infinitive',
+                type: '実戦穴埋め',
+                prompt: 'The teacher made all the students (      ) the essay again.',
+                hint: '先生は生徒全員にそのエッセイをもう一度書き直させた。',
+                choices: ['write', 'to write', 'writing', 'wrote'],
+                answer: 0,
+                formula: '使役動詞 make + O + 原形',
+                explanation: '使役動詞 make / have / let は「O + 原形不定詞」をとります（to はつけません）。'
+            },
+            {
+                id: 'inf_08',
+                category: 'infinitive',
+                type: '実戦穴埋め',
+                prompt: 'Please let me (      ) when you arrive at the airport.',
+                hint: '空港に着いたら私に知らせてください。',
+                choices: ['know', 'to know', 'knowing', 'known'],
+                answer: 0,
+                formula: '使役動詞 let + O + 原形',
+                explanation: 'let + O + 原形（let me know = 私に知らせて）は会話でもテストでも定番の表現です。'
+            },
+            {
+                id: 'inf_09',
+                category: 'infinitive',
+                type: '実戦穴埋め',
+                prompt: 'I happened (      ) my old friend on the train yesterday.',
+                hint: '昨日、電車の中で偶然昔の友人に会った。',
+                choices: ['to meet', 'meeting', 'meet', 'met'],
+                answer: 0,
+                formula: 'happen + to do（偶然〜する）',
+                explanation: 'happen + to do で「偶然〜する」。manage to do / fail to do と一緒に覚えましょう。'
+            },
+            {
+                id: 'inf_10',
+                category: 'infinitive',
+                type: '実戦穴埋め',
+                prompt: 'Although the exam was hard, Ken managed (      ) it.',
+                hint: '試験は難しかったが、ケンはなんとか合格した。',
+                choices: ['to pass', 'passing', 'pass', 'passed'],
+                answer: 0,
+                formula: 'manage + to do（なんとか〜する）',
+                explanation: 'manage + to do で「（困難を乗り越えて）なんとか〜する」という意味になります。'
+            },
+            {
+                id: 'inf_11',
+                category: 'infinitive',
+                type: '実戦穴埋め',
+                prompt: 'He pretended (      ) asleep when his mother entered the room.',
+                hint: '母親が部屋に入ってきたとき、彼は眠っているふりをした。',
+                choices: ['to be', 'being', 'be', 'been'],
+                answer: 0,
+                formula: 'pretend + to do（〜するふりをする）',
+                explanation: 'pretend（〜するふりをする）や refuse（〜するのを断る）は後ろに to do をとります。'
+            },
+            {
+                id: 'inf_12',
+                category: 'infinitive',
+                type: '実戦穴埋め',
+                prompt: 'It was very careless (      ) you to leave your umbrella on the bus.',
+                hint: 'バスに傘を置き忘れるとは、あなたはとても不注意だった。',
+                choices: ['of', 'for', 'to', 'with'],
+                answer: 0,
+                formula: 'It is + 人の性質を表す形容詞 + of 人 + to do',
+                explanation: 'careless / kind / nice / wise など「人の性質」を表す形容詞のときは for ではなく of を使います。'
+            },
+            {
+                id: 'inf_13',
+                category: 'infinitive',
+                type: '実戦穴埋め',
+                prompt: 'Snowstorms made (      ) impossible for the plane to take off.',
+                hint: '猛吹雪のせいで、飛行機が離陸することは不可能になった。',
+                choices: ['it', 'that', 'this', 'to'],
+                answer: 0,
+                formula: 'make / find / think + it + C + to do',
+                explanation: '形式目的語の it（SVOCのO）を置き、真の目的語 to take off を後ろに回す重要構文です。'
+            },
+            {
+                id: 'inf_14',
+                category: 'infinitive',
+                type: '実戦穴埋め',
+                prompt: 'The doctor advised him (      ) too much salt.',
+                hint: '医者は彼に塩分を摂りすぎないように忠告した。',
+                choices: ['not to take', 'to not take', 'not taking', 'don\'t take'],
+                answer: 0,
+                formula: 'advise + O + not to do',
+                explanation: 'to不定詞の否定形は「not to + 動詞の原形」の語順になります。'
+            },
+            {
+                id: 'inf_15',
+                category: 'infinitive',
+                type: '実戦穴埋め',
+                prompt: 'This coffee is too hot for me (      ) right now.',
+                hint: 'このコーヒーは熱すぎて、今すぐには飲めない。',
+                choices: ['to drink', 'drinking', 'drink', 'drunk'],
+                answer: 0,
+                formula: 'too + 形容詞 + (for 人) + to do',
+                explanation: '「too 〜 to do（〜すぎて…できない）」の構文です。'
+            },
+            {
+                id: 'inf_16',
+                category: 'infinitive',
+                type: '実戦穴埋め',
+                prompt: 'I got up early in order (      ) the first train.',
+                hint: '始発電車に乗るために、私は早起きした。',
+                choices: ['to catch', 'catching', 'catch', 'caught'],
+                answer: 0,
+                formula: 'in order to do（〜するために）',
+                explanation: '目的を表す「in order to + 原形」（＝ so as to + 原形）です。'
+            },
+            {
+                id: 'inf_17',
+                category: 'infinitive',
+                type: '語法パターン',
+                prompt: 'expect + O + [ ___ ]（Oが〜することを期待する）',
+                hint: 'expect の後ろの O の後に続く形は？',
+                choices: ['to do', '〜ing', '原形', 'p.p.'],
+                answer: 0,
+                formula: 'expect + O + to do',
+                explanation: 'expect / encourage / force はすべて「動詞 + O + to do」の型をとります。'
+            },
+            {
+                id: 'inf_18',
+                category: 'infinitive',
+                type: '実戦穴埋め',
+                prompt: 'She tends (      ) nervous before big presentations.',
+                hint: '彼女は大きなプレゼンの前には緊張する傾向がある。',
+                choices: ['to get', 'getting', 'get', 'got'],
+                answer: 0,
+                formula: 'tend + to do（〜する傾向がある）',
+                explanation: 'tend + to do で「〜する傾向がある」。非常によく出る動詞です。'
+            },
+
+            // ================= 動名詞 (gerund) =================
+            {
+                id: 'ger_01',
+                category: 'gerund',
+                type: '語法パターン',
+                prompt: 'avoid / mind / enjoy / give up + [ ___ ]',
+                hint: 'MEGAFEPS に含まれる動詞の目的語の形は？',
+                choices: ['〜ing のみ', 'to do のみ', '原形のみ', 'p.p. のみ'],
+                answer: 0,
+                formula: 'MEGAFEPS + 〜ing（動名詞のみ）',
+                explanation: 'mind, enjoy, give up, avoid, finish, escape, put off, stop は目的語に 〜ing しかとれません。'
+            },
+            {
+                id: 'ger_02',
+                category: 'gerund',
+                type: '実戦穴埋め',
+                prompt: 'Would you mind (      ) the window? It\'s a bit chilly.',
+                hint: '窓を閉めていただけませんか？少し肌寒いです。',
+                choices: ['closing', 'to close', 'close', 'closed'],
+                answer: 0,
+                formula: 'mind + 〜ing（〜するのを嫌がる・気にする）',
+                explanation: 'mind の後ろは必ず動名詞（〜ing）です。「Would you mind 〜ing?」は頻出表現です。'
+            },
+            {
+                id: 'ger_03',
+                category: 'gerund',
+                type: '実戦穴埋め',
+                prompt: 'He finally gave up (      ) to convince his boss.',
+                hint: '彼はついに上司を説得するのを諦めた。',
+                choices: ['trying', 'to try', 'try', 'tried'],
+                answer: 0,
+                formula: 'give up + 〜ing（〜するのを諦める）',
+                explanation: 'give up の後ろには動名詞（trying）が続きます。'
+            },
+            {
+                id: 'ger_04',
+                category: 'gerund',
+                type: '実戦穴埋め',
+                prompt: 'We had to put off (      ) the sports festival because of the rain.',
+                hint: '雨のため、私たちは体育祭の開催を延期しなければならなかった。',
+                choices: ['holding', 'to hold', 'hold', 'held'],
+                answer: 0,
+                formula: 'put off + 〜ing（〜するのを延期する）',
+                explanation: 'put off（＝postpone）は目的語に動名詞 〜ing をとります。'
+            },
+            {
+                id: 'ger_05',
+                category: 'gerund',
+                type: '実戦穴埋め',
+                prompt: 'She denied (      ) the confidential document.',
+                hint: '彼女はその機密文書を見たことを否定した。',
+                choices: ['seeing', 'to see', 'see', 'saw'],
+                answer: 0,
+                formula: 'deny / admit + 〜ing',
+                explanation: 'deny（否定する）や admit（認める）、suggest（提案する）は動名詞 〜ing のみを目的語にとります。'
+            },
+            {
+                id: 'ger_06',
+                category: 'gerund',
+                type: '実戦穴埋め',
+                prompt: 'I\'m really looking forward to (      ) you in Tokyo next month.',
+                hint: '来月東京であなたに会えるのを本当に楽しみにしています。',
+                choices: ['seeing', 'see', 'saw', 'seen'],
+                answer: 0,
+                formula: 'look forward to + 〜ing（前置詞の to）',
+                explanation: '最大のひっかけポイント！この to は前置詞なので、後ろには原形ではなく動名詞（seeing）が来ます。'
+            },
+            {
+                id: 'ger_07',
+                category: 'gerund',
+                type: '実戦穴埋め',
+                prompt: 'Ken is used to (      ) up early because he delivers newspapers.',
+                hint: 'ケンは新聞配達をしているので、早起きすることに慣れている。',
+                choices: ['getting', 'get', 'got', 'gotten'],
+                answer: 0,
+                formula: 'be used to + 〜ing（〜することに慣れている）',
+                explanation: '「be used to 〜ing」は「〜することに慣れている」。「used to 原形（以前は〜したものだ）」と区別しよう！'
+            },
+            {
+                id: 'ger_08',
+                category: 'gerund',
+                type: '実戦穴埋め',
+                prompt: 'Many local residents objected to (      ) a new factory there.',
+                hint: '多くの地元住民がそこに新しい工場を建てることに反対した。',
+                choices: ['building', 'build', 'built', 'be built'],
+                answer: 0,
+                formula: 'object to + 〜ing（〜することに反対する）',
+                explanation: 'object to / contribute to / lead to の to はすべて前置詞なので、後ろは 〜ing です。'
+            },
+            {
+                id: 'ger_09',
+                category: 'gerund',
+                type: '実戦穴埋め',
+                prompt: 'Please remember (      ) the door when you leave the office.',
+                hint: 'オフィスを出るときは、忘れずにドアに鍵をかけてください。（これからすること）',
+                choices: ['to lock', 'locking', 'lock', 'locked'],
+                answer: 0,
+                formula: 'remember + to do（これから忘れずに〜する）',
+                explanation: '未来の動作「これから忘れずに〜する」は to do、過去の動作「〜したことを覚えている」は 〜ing です。'
+            },
+            {
+                id: 'ger_10',
+                category: 'gerund',
+                type: '実戦穴埋め',
+                prompt: 'I clearly remember (      ) this movie with my sister last year.',
+                hint: '昨年、姉と一緒にこの映画を見たのをはっきり覚えている。（過去の記憶）',
+                choices: ['watching', 'to watch', 'watch', 'watched'],
+                answer: 0,
+                formula: 'remember + 〜ing（過去に〜したことを覚えている）',
+                explanation: 'last year（昨年）という過去の出来事を覚えているので、動名詞 watching を選びます。'
+            },
+            {
+                id: 'ger_11',
+                category: 'gerund',
+                type: '実戦穴埋め',
+                prompt: 'On the way home, he stopped (      ) some milk at the supermarket.',
+                hint: '帰宅途中、彼はスーパーで牛乳を買うために立ち止まった。',
+                choices: ['to buy', 'buying', 'buy', 'bought'],
+                answer: 0,
+                formula: 'stop + to do（〜するために立ち止まる）',
+                explanation: '「stop 〜ing」は「〜するのをやめる」、「stop to do」は「〜するために立ち止まる」です。'
+            },
+            {
+                id: 'ger_12',
+                category: 'gerund',
+                type: '実戦穴埋め',
+                prompt: 'It is no use (      ) over spilt milk.',
+                hint: '覆水盆に返らず（こぼれたミルクを嘆いても無駄だ）。',
+                choices: ['crying', 'to cry', 'cry', 'cried'],
+                answer: 0,
+                formula: 'It is no use + 〜ing（〜しても無駄だ）',
+                explanation: '「It is no use 〜ing（〜しても無駄だ）」は動名詞の超定番慣用表現です。'
+            },
+            {
+                id: 'ger_13',
+                category: 'gerund',
+                type: '実戦穴埋め',
+                prompt: 'When I heard the joke, I couldn\'t help (      ).',
+                hint: 'そのジョークを聞いたとき、私は笑わずにはいられなかった。',
+                choices: ['laughing', 'to laugh', 'laugh', 'laughed'],
+                answer: 0,
+                formula: 'cannot help + 〜ing（〜せずにはいられない）',
+                explanation: 'cannot help + 〜ing で「〜せずにはいられない」（＝ cannot help but 原形）。'
+            },
+            {
+                id: 'ger_14',
+                category: 'gerund',
+                type: '実戦穴埋め',
+                prompt: 'This museum is well worth (      ) at least once.',
+                hint: 'この博物館は少なくとも一度は訪れる価値が十分にある。',
+                choices: ['visiting', 'to visit', 'visit', 'visited'],
+                answer: 0,
+                formula: 'be worth + 〜ing（〜する価値がある）',
+                explanation: 'be worth + 〜ing で「〜する価値がある」。後ろに受動態ではなく能動の 〜ing をとる点に注意！'
+            },
+            {
+                id: 'ger_15',
+                category: 'gerund',
+                type: '実戦穴埋め',
+                prompt: 'Heavy snow prevented the train from (      ) on time.',
+                hint: '大雪のせいで、列車は定刻通りに到着できなかった。',
+                choices: ['arriving', 'to arrive', 'arrive', 'arrived'],
+                answer: 0,
+                formula: 'prevent / keep / stop + O + from 〜ing',
+                explanation: '「prevent O from 〜ing」で「Oが〜するのを妨げる（Oのせいで〜できない）」。前置詞 from の後ろなので 〜ing です。'
+            },
+            {
+                id: 'ger_16',
+                category: 'gerund',
+                type: '実戦穴埋め',
+                prompt: 'I had a lot of trouble (      ) a taxi in the rain.',
+                hint: '雨の中でタクシーを見つけるのにとても苦労した。',
+                choices: ['finding', 'to find', 'find', 'found'],
+                answer: 0,
+                formula: 'have trouble / difficulty + (in) 〜ing',
+                explanation: '「have trouble (in) 〜ing」で「〜するのに苦労する」。in が省略されて 〜ing が直接つながります。'
+            },
+            {
+                id: 'ger_17',
+                category: 'gerund',
+                type: '実戦穴埋め',
+                prompt: 'I don\'t feel like (      ) out tonight because I\'m exhausted.',
+                hint: '疲れ切っているので、今夜は外食したい気分ではない。',
+                choices: ['eating', 'to eat', 'eat', 'eaten'],
+                answer: 0,
+                formula: 'feel like + 〜ing（〜したい気がする）',
+                explanation: 'feel like + 〜ing で「〜したい気がする」。like は前置詞なので 〜ing をとります。'
+            },
+            {
+                id: 'ger_18',
+                category: 'gerund',
+                type: '実戦穴埋め',
+                prompt: 'Regular exercise contributes to (      ) your health.',
+                hint: '定期的な運動は健康を改善することに貢献する。',
+                choices: ['improving', 'improve', 'improved', 'be improved'],
+                answer: 0,
+                formula: 'contribute to + 〜ing（〜することに貢献する）',
+                explanation: 'contribute to の to も前置詞なので、後ろには動名詞 improving が入ります。'
+            },
+
+            // ================= 分詞 (participle) =================
+            {
+                id: 'par_01',
+                category: 'participle',
+                type: '実戦穴埋め',
+                prompt: 'I heard my name (      ) from behind while walking.',
+                hint: '歩いていると、後ろから自分の名前が呼ばれるのが聞こえた。',
+                choices: ['called', 'calling', 'to call', 'calls'],
+                answer: 0,
+                formula: 'hear + O + p.p.（Oが〜されるのを聞く）',
+                explanation: 'O（my name）と C（call）の関係は「名前が呼ばれる（受動）」なので、過去分詞 called を選びます。'
+            },
+            {
+                id: 'par_02',
+                category: 'participle',
+                type: '実戦穴埋め',
+                prompt: 'I saw a little boy (      ) after a stray dog in the park.',
+                hint: '公園で小さな男の子が野良犬を追いかけているのを見た。',
+                choices: ['running', 'ran', 'to run', 'runs'],
+                answer: 0,
+                formula: 'see + O + 〜ing（Oが〜しているのを見る）',
+                explanation: 'O（a little boy）と C（run）の関係は「男の子が走っている（能動・進行）」なので現在分詞 running です。'
+            },
+            {
+                id: 'par_03',
+                category: 'participle',
+                type: '実戦穴埋め',
+                prompt: 'The news about the rocket launch was really (      ).',
+                hint: 'ロケット打ち上げに関するそのニュースは本当にワクワクさせるものだった。',
+                choices: ['exciting', 'excited', 'excite', 'excitement'],
+                answer: 0,
+                formula: '感情分詞：モノ・コトが主語 → 〜ing',
+                explanation: '主語が The news（モノ・コト）で「（人を）ワクワクさせる」側なので、現在分詞 exciting を使います。'
+            },
+            {
+                id: 'par_04',
+                category: 'participle',
+                type: '実戦穴埋め',
+                prompt: 'The audience was deeply (      ) by her passionate speech.',
+                hint: '観客は彼女の情熱的なスピーチに深く感動した。',
+                choices: ['moved', 'moving', 'move', 'to move'],
+                answer: 0,
+                formula: '感情分詞：人が主語 → p.p.',
+                explanation: '主語が The audience（人々）で「感動させられた」側なので、過去分詞 moved を選びます。'
+            },
+            {
+                id: 'par_05',
+                category: 'participle',
+                type: '実戦穴埋め',
+                prompt: 'Look at the (      ) leaves falling from the trees.',
+                hint: '木々から舞い落ちる落ち葉を見てごらん。',
+                choices: ['fallen', 'falling', 'fell', 'fall'],
+                answer: 0,
+                formula: '完了の過去分詞：fallen leaves（落ち葉）',
+                explanation: 'すでに地面に落ちた「落ち葉」は完了を表す過去分詞を使い fallen leaves と表現します。'
+            },
+            {
+                id: 'par_06',
+                category: 'participle',
+                type: '実戦穴埋め',
+                prompt: 'The language (      ) in Brazil is Portuguese, not Spanish.',
+                hint: 'ブラジルで話されている言語はスペイン語ではなくポルトガル語だ。',
+                choices: ['spoken', 'speaking', 'spoke', 'to speak'],
+                answer: 0,
+                formula: '名詞の後ろから修飾（受動 → p.p.）',
+                explanation: '修飾される名詞 The language は「話される（受動）」側なので、過去分詞 spoken が後ろから修飾します。'
+            },
+            {
+                id: 'par_07',
+                category: 'participle',
+                type: '実戦穴埋め',
+                prompt: 'I went to the barber to have my hair (      ) yesterday.',
+                hint: '昨日、髪を切ってもらうために床屋に行った。',
+                choices: ['cut', 'cutting', 'to cut', 'cuts'],
+                answer: 0,
+                formula: 'have + O + p.p.（Oを〜してもらう）',
+                explanation: 'O（my hair）は「切られる（受動）」関係なので、過去分詞 cut（cut-cut-cut）を入れます。'
+            },
+            {
+                id: 'par_08',
+                category: 'participle',
+                type: '実戦穴埋め',
+                prompt: 'She had her smartphone (      ) on the crowded train.',
+                hint: '彼女は満員電車の中でスマートフォンを盗まれた。（被害）',
+                choices: ['stolen', 'stealing', 'stole', 'to steal'],
+                answer: 0,
+                formula: 'have + O + p.p.（被害：Oを〜される）',
+                explanation: 'have + O + p.p. には「Oを〜される（被害）」の意味もあります。スマホは盗まれる側なので stolen です。'
+            },
+            {
+                id: 'par_09',
+                category: 'participle',
+                type: '実戦穴埋め',
+                prompt: 'Please keep the front door (      ) while you are away.',
+                hint: '留守の間は、玄関のドアに鍵をかけたままにしておいてください。',
+                choices: ['locked', 'locking', 'lock', 'to lock'],
+                answer: 0,
+                formula: 'keep + O + p.p.（Oを〜されたままにする）',
+                explanation: 'the front door は「鍵をかけられる（受動）」対象なので、過去分詞 locked を補語 C に置きます。'
+            },
+            {
+                id: 'par_10',
+                category: 'participle',
+                type: '実戦穴埋め',
+                prompt: 'I\'m sorry to have kept you (      ) for so long.',
+                hint: 'こんなに長い間お待たせしてしまい、申し訳ありません。',
+                choices: ['waiting', 'waited', 'wait', 'to wait'],
+                answer: 0,
+                formula: 'keep + O + 〜ing（Oを〜させたままにする）',
+                explanation: 'you は「待っている（能動）」側なので、現在分詞 waiting を使います。超頻出の決まり文句です。'
+            },
+            {
+                id: 'par_11',
+                category: 'participle',
+                type: '実戦穴埋め',
+                prompt: 'He was listening to classical music with his eyes (      ).',
+                hint: '彼は目を閉じたまま、クラシック音楽を聴いていた。',
+                choices: ['closed', 'closing', 'close', 'to close'],
+                answer: 0,
+                formula: '付帯状況の with + O + p.p.',
+                explanation: 'his eyes は「閉じられる（受動）」側なので過去分詞 closed。「with his arms folded（腕を組んで）」も同型。'
+            },
+            {
+                id: 'par_12',
+                category: 'participle',
+                type: '実戦穴埋め',
+                prompt: 'She stood there with tears (      ) down her cheeks.',
+                hint: '彼女は頬に涙を流しながらそこに立っていた。',
+                choices: ['running', 'ran', 'run', 'to run'],
+                answer: 0,
+                formula: '付帯状況の with + O + 〜ing',
+                explanation: 'tears（涙）は自ら「流れ落ちる（能動）」ので、現在分詞 running を使います。'
+            },
+            {
+                id: 'par_13',
+                category: 'participle',
+                type: '実戦穴埋め',
+                prompt: 'Generally (      ), Japanese trains are very punctual.',
+                hint: '一般的に言って、日本の電車はとても時間に正確だ。',
+                choices: ['speaking', 'spoken', 'speak', 'to speak'],
+                answer: 0,
+                formula: '独立分詞構文：Generally speaking（一般的に言えば）',
+                explanation: 'Generally speaking / Frankly speaking / Strictly speaking はすべて speaking の形で暗記します。'
+            },
+            {
+                id: 'par_14',
+                category: 'participle',
+                type: '実戦穴埋め',
+                prompt: '(      ) from his accent, he must be from Australia.',
+                hint: '彼のなまりから判断すると、彼はオーストラリア出身に違いない。',
+                choices: ['Judging', 'Judged', 'Judge', 'To judge'],
+                answer: 0,
+                formula: '独立分詞構文：Judging from 〜（〜から判断すると）',
+                explanation: 'Judging from 〜（〜から判断すると）と Considering 〜（〜を考慮すると）は 〜ing で始まる慣用表現です。'
+            },
+            {
+                id: 'par_15',
+                category: 'participle',
+                type: '実戦穴埋め',
+                prompt: '(      ) from the top of the mountain, the city looks like a toy box.',
+                hint: 'その山の頂上から見られると、その街はおもちゃ箱のように見える。',
+                choices: ['Seen', 'Seeing', 'Saw', 'To see'],
+                answer: 0,
+                formula: '受動の分詞構文：(Being) + p.p.',
+                explanation: '主節の主語 the city が「見られる（受動）」側なので、Being が省略された過去分詞 Seen で始めます。'
+            },
+            {
+                id: 'par_16',
+                category: 'participle',
+                type: '実戦穴埋め',
+                prompt: '(      ) what to say, I just smiled at him.',
+                hint: '何と言えばよいか分からなかったので、私はただ彼に微笑みかけた。',
+                choices: ['Not knowing', 'Knowing not', 'Not known', 'Didn\'t know'],
+                answer: 0,
+                formula: '否定の分詞構文：Not + 〜ing',
+                explanation: '分詞構文を否定にするときは、分詞の直前に Not を置いて「Not + 〜ing」の形にします。'
+            },
+            {
+                id: 'par_17',
+                category: 'participle',
+                type: '実戦穴埋め',
+                prompt: 'Are you (      ) with the results of the entrance exam?',
+                hint: 'あなたは入学試験の結果に満足していますか？',
+                choices: ['satisfied', 'satisfying', 'satisfy', 'satisfaction'],
+                answer: 0,
+                formula: 'be satisfied with 〜（〜に満足している）',
+                explanation: '主語が you（人）で「満足させられた」なので過去分詞 satisfied を使います。'
+            },
+            {
+                id: 'par_18',
+                category: 'participle',
+                type: '実戦穴埋め',
+                prompt: 'The long lecture was so (      ) that half the students fell asleep.',
+                hint: 'その長い講義はとても退屈だったので、学生の半分が眠ってしまった。',
+                choices: ['boring', 'bored', 'bore', 'to bore'],
+                answer: 0,
+                formula: '感情分詞：モノ・コトが主語 → 〜ing',
+                explanation: '主語が The long lecture（講義＝コト）で「退屈させる」側なので、現在分詞 boring を選びます。'
+            }
+        ];
+
+        /**
+         * 暗記カード帳（公式リファレンス）データ
+         */
+        const REFERENCE_DATA = {
+            infinitive: [
+                {
+                    title: '① 「動詞 + O + to do」（Oに〜させる・頼む・勧める）',
+                    items: [
+                        { formula: 'want / tell / ask + O + to do', desc: 'Oに〜してほしい／言う／頼む' },
+                        { formula: 'advise / allow / enable + O + to do', desc: 'Oに〜するよう忠告する／許す／可能にする' },
+                        { formula: 'encourage / expect / force + O + to do', desc: 'Oに〜するよう励ます／期待する／強制する' }
+                    ]
+                },
+                {
+                    title: '② 「動詞 + O + 原形不定詞」（使役動詞・知覚動詞）',
+                    items: [
+                        { formula: 'make / have / let + O + 原形', desc: 'Oに〜させる・してもらう（※toをつけない！）' },
+                        { formula: 'help + O + (to) 原形', desc: 'Oが〜するのを助ける（toは省略可）' },
+                        { formula: 'see / watch / hear / feel + O + 原形', desc: 'Oが〜するのを見る／聞く／感じる' }
+                    ]
+                },
+                {
+                    title: '③ 「動詞 + to do」＆重要構文',
+                    items: [
+                        { formula: 'seem / appear + to do (または C)', desc: '〜するようだ／Cのようだ' },
+                        { formula: 'happen / manage / fail / tend / refuse + to do', desc: '偶然〜する／なんとか〜する／しそこなう／傾向がある／断る' },
+                        { formula: 'It is + 人の性質 + of 人 + to do', desc: '〜するとは人は…だ（kind, nice, careless など）' },
+                        { formula: 'make / find / think + it + C + to do', desc: '〜することをCだと（する・わかる・思う）' },
+                        { formula: 'too + 形容詞 + to do / 形容詞 + enough + to do', desc: '〜すぎて…できない ／ 〜するのに十分…だ' }
+                    ]
+                }
+            ],
+            gerund: [
+                {
+                    title: '① 目的語に「〜ing」しかとれない動詞（MEGAFEPS + α）',
+                    items: [
+                        { formula: 'mind / enjoy / give up / avoid + 〜ing', desc: '気にする／楽しむ／諦める／避ける' },
+                        { formula: 'finish / escape / put off / stop / practice + 〜ing', desc: '終える／免れる／延期する／やめる／練習する' },
+                        { formula: 'admit / deny / consider / suggest / imagine + 〜ing', desc: '認める／否定する／よく考える／提案する／想像する' }
+                    ]
+                },
+                {
+                    title: '② 前置詞の「to」＋ 〜ing（ひっかけ問題No.1）',
+                    items: [
+                        { formula: 'look forward to + 〜ing', desc: '〜するのを楽しみに待つ' },
+                        { formula: 'be used to + 〜ing', desc: '〜することに慣れている（※used to 原形＝以前は〜した）' },
+                        { formula: 'object to / contribute to / lead to + 〜ing', desc: '〜に反対する／貢献する／つながる' }
+                    ]
+                },
+                {
+                    title: '③ 意味が変わる動詞 ＆ 重要慣用表現',
+                    items: [
+                        { formula: 'remember / forget / regret + 〜ing vs to do', desc: '〜ing＝過去の記憶・後悔 ／ to do＝これからすること' },
+                        { formula: 'try + 〜ing vs to do', desc: '〜ing＝試しに〜してみる ／ to do＝〜しようと努力する' },
+                        { formula: 'It is no use + 〜ing / There is no + 〜ing', desc: '〜しても無駄だ ／ 〜することはできない' },
+                        { formula: 'cannot help + 〜ing / feel like + 〜ing', desc: '〜せずにはいられない ／ 〜したい気がする' },
+                        { formula: 'be worth + 〜ing / have trouble + (in) 〜ing', desc: '〜する価値がある ／ 〜するのに苦労する' },
+                        { formula: 'prevent / keep / stop + O + from 〜ing', desc: 'Oが〜するのを妨げる' }
+                    ]
+                }
+            ],
+            participle: [
+                {
+                    title: '① 感情を表す分詞（人 vs モノ・コト）',
+                    items: [
+                        { formula: '人が主語・修飾先 → p.p.（〜と感じている）', desc: 'be interested in / excited about / surprised at / tired of / bored with / satisfied with / disappointed at' },
+                        { formula: 'モノ・コトが主語・修飾先 → 〜ing', desc: 'interesting / exciting / surprising / boring / moving' }
+                    ]
+                },
+                {
+                    title: '② 知覚・使役・SVOC（O と C の関係で決める）',
+                    items: [
+                        { formula: 'see / hear / feel + O + 〜ing / p.p.', desc: 'Oが〜している(能動→ing) ／ 〜される(受動→p.p.)' },
+                        { formula: 'have / get + O + p.p.', desc: 'Oを〜してもらう ／ （被害）Oを〜される' },
+                        { formula: 'keep / leave + O + 〜ing / p.p.', desc: 'Oを〜したままにする（能動→ing / 受動→p.p.）' }
+                    ]
+                },
+                {
+                    title: '③ 分詞構文 ＆ 付帯状況の with',
+                    items: [
+                        { formula: 'Generally / Strictly / Frankly speaking', desc: '一般的に／厳密に／率直に言えば（独立分詞構文）' },
+                        { formula: 'Judging from 〜 / Considering 〜', desc: '〜から判断すると／〜を考慮すると' },
+                        { formula: 'Not + 〜ing ... , S + V / (Being) + p.p. ...', desc: '否定の分詞構文 ／ 受動の分詞構文' },
+                        { formula: 'with + O + 〜ing / p.p.', desc: 'Oが〜しながら（能動）／ Oが〜された状態で（受動）' }
+                    ]
+                }
+            ]
+        };
+
+        /**
+         * ランク定義
+         */
+        const RANKS = [
+            { minXp: 0, title: '見習い学習者', icon: '🔰' },
+            { minXp: 200, title: '語法チャレンジャー', icon: '⚔️' },
+            { minXp: 500, title: '準動詞ハンター', icon: '🏹' },
+            { minXp: 1000, title: '文法エキスパート', icon: '🎓' },
+            { minXp: 1800, title: '準動詞マスター', icon: '👑' },
+            { minXp: 3000, title: '文法グランドマスター', icon: '🐉' }
+        ];
+
+        /**
+         * メインアプリケーション制御クラス
+         */
+        class VerbalsQuestApp {
+            constructor() {
+                this.sfx = new SoundFX();
+                this.state = this.loadState();
+
+                // ゲームセッション状態
+                this.selectedCategory = 'all';
+                this.currentMode = 'stage'; // 'timeattack' | 'stage'
+                this.currentRefTab = 'infinitive';
+                this.questionPool = [];
+                this.currentIndex = 0;
+                this.currentQuestion = null;
+                this.shuffledChoices = [];
+                this.isAnswered = false;
+                this.showHint = false;
+
+                // スコア・タイマー
+                this.score = 0;
+                this.combo = 0;
+                this.maxCombo = 0;
+                this.sessionCorrect = 0;
+                this.sessionTotal = 0;
+                this.sessionMissed = [];
+                this.timeLeft = 60.0;
+                this.timerInterval = null;
+
+                this.initUI();
+                this.bindKeyboard();
+            }
+
+            loadState() {
+                try {
+                    const saved = localStorage.getItem('verbals_quest_save_v1');
+                    if (saved) {
+                        return JSON.parse(saved);
+                    }
+                } catch (e) {
+                    console.warn('Save data load failed', e);
+                }
+                return {
+                    xp: 0,
+                    totalCorrect: 0,
+                    totalAnswered: 0,
+                    bestTimeAttack: 0,
+                    weakIds: []
+                };
+            }
+
+            saveState() {
+                try {
+                    localStorage.setItem('verbals_quest_save_v1', JSON.stringify(this.state));
+                } catch (e) {
+                    console.warn('Save data write failed', e);
+                }
+            }
+
+            initUI() {
+                this.updateHomeStats();
+                this.selectCategory('all');
+                this.switchRefTab('infinitive');
+            }
+
+            showToast(msg) {
+                const el = document.getElementById('toast-message');
+                el.textContent = msg;
+                el.classList.remove('hidden');
+                clearTimeout(this.toastTimer);
+                this.toastTimer = setTimeout(() => {
+                    el.classList.add('hidden');
+                }, 2600);
+            }
+
+            toggleSound() {
+                this.sfx.enabled = !this.sfx.enabled;
+                document.getElementById('sound-toggle-btn').textContent = this.sfx.enabled ? '🔊' : '🔇';
+                this.showToast(this.sfx.enabled ? '効果音: ON' : '効果音: OFF');
+            }
+
+            updateHomeStats() {
+                const xp = this.state.xp;
+                let currentRank = RANKS[0];
+                let nextRank = RANKS[1];
+
+                for (let i = 0; i < RANKS.length; i++) {
+                    if (xp >= RANKS[i].minXp) {
+                        currentRank = RANKS[i];
+                        nextRank = RANKS[i + 1] || null;
+                    }
+                }
+
+                let pct = 100;
+                let xpLabel = `${xp} XP (MAX)`;
+                if (nextRank) {
+                    const range = nextRank.minXp - currentRank.minXp;
+                    const progress = xp - currentRank.minXp;
+                    pct = Math.min(100, Math.max(0, Math.round((progress / range) * 100)));
+                    xpLabel = `${xp} / ${nextRank.minXp} XP`;
+                }
+
+                document.getElementById('header-rank-badge').textContent = currentRank.title;
+                document.getElementById('header-xp').textContent = `${xp} XP`;
+                document.getElementById('header-xp-bar').style.width = `${pct}%`;
+
+                document.getElementById('home-rank-icon').textContent = currentRank.icon;
+                document.getElementById('home-rank-title').textContent = currentRank.title;
+                document.getElementById('home-xp-bar').style.width = `${pct}%`;
+                document.getElementById('home-xp-text').textContent = xpLabel;
+
+                const acc = this.state.totalAnswered > 0
+                    ? Math.round((this.state.totalCorrect / this.state.totalAnswered) * 100)
+                    : 0;
+                document.getElementById('stat-total-correct').textContent = this.state.totalCorrect;
+                document.getElementById('stat-accuracy').textContent = `${acc}%`;
+                document.getElementById('stat-weak-count').textContent = `${this.state.weakIds.length}問`;
+                document.getElementById('weak-badge').textContent = `${this.state.weakIds.length}問`;
+                document.getElementById('best-timeattack-score').textContent = this.state.bestTimeAttack;
+            }
+
+            selectCategory(cat) {
+                this.selectedCategory = cat;
+                const activeStyles = {
+                    all: 'bg-indigo-50 border-indigo-500 shadow-sm',
+                    infinitive: 'bg-blue-50 border-blue-500 shadow-sm',
+                    gerund: 'bg-emerald-50 border-emerald-500 shadow-sm',
+                    participle: 'bg-amber-50 border-amber-500 shadow-sm',
+                    weak: 'bg-rose-50 border-rose-500 shadow-sm'
+                };
+
+                document.querySelectorAll('.cat-btn').forEach(btn => {
+                    const c = btn.dataset.cat;
+                    const base = c === 'weak'
+                        ? 'cat-btn col-span-2 sm:col-span-1 p-3.5 rounded-2xl border-2 text-left transition-all active:scale-[0.98] '
+                        : 'cat-btn p-3.5 rounded-2xl border-2 text-left transition-all active:scale-[0.98] ';
+
+                    if (c === cat) {
+                        btn.className = base + activeStyles[c];
+                    } else {
+                        btn.className = base + 'border-slate-200 bg-white hover:border-slate-300';
+                    }
+                });
+
+                const count = this.getFilteredQuestions(cat).length;
+                document.getElementById('category-question-count').textContent = `対象問題数: ${count}問`;
+            }
+
+            getFilteredQuestions(cat) {
+                if (cat === 'all') return [...QUESTION_BANK];
+                if (cat === 'weak') {
+                    return QUESTION_BANK.filter(q => this.state.weakIds.includes(q.id));
+                }
+                return QUESTION_BANK.filter(q => q.category === cat);
+            }
+
+            shuffleArray(arr) {
+                const copy = [...arr];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            }
+
+            startGame(mode, customPool = null) {
+                const pool = customPool || this.getFilteredQuestions(this.selectedCategory);
+                if (pool.length === 0) {
+                    this.showToast('弱点リストに問題がありません！まずは通常問題に挑戦しよう！');
+                    return;
+                }
+
+                this.sfx.init();
+                this.currentMode = mode;
+                this.score = 0;
+                this.combo = 0;
+                this.maxCombo = 0;
+                this.sessionCorrect = 0;
+                this.sessionTotal = 0;
+                this.sessionMissed = [];
+                this.currentIndex = 0;
+
+                if (mode === 'stage') {
+                    this.questionPool = this.shuffleArray(pool).slice(0, Math.min(10, pool.length));
+                } else {
+                    this.questionPool = this.shuffleArray(pool);
+                }
+
+                // 画面切替
+                document.getElementById('screen-home').classList.add('hidden');
+                document.getElementById('screen-result').classList.add('hidden');
+                document.getElementById('screen-play').classList.remove('hidden');
+
+                // HUD設定
+                document.getElementById('hud-score').textContent = '0';
+                this.updateComboUI();
+
+                if (mode === 'timeattack') {
+                    document.getElementById('hud-timer-box').classList.remove('hidden');
+                    document.getElementById('hud-stage-box').classList.add('hidden');
+                    this.timeLeft = 60.0;
+                    this.startTimer();
+                } else {
+                    document.getElementById('hud-timer-box').classList.add('hidden');
+                    document.getElementById('hud-stage-box').classList.remove('hidden');
+                    document.getElementById('hud-q-total').textContent = this.questionPool.length;
+                }
+
+                this.renderQuestion();
+            }
+
+            startTimer() {
+                clearInterval(this.timerInterval);
+                this.timerInterval = setInterval(() => {
+                    this.timeLeft = Math.max(0, this.timeLeft - 0.1);
+                    document.getElementById('hud-timer-text').textContent = this.timeLeft.toFixed(1);
+                    const pct = Math.min(100, (this.timeLeft / 60.0) * 100);
+                    document.getElementById('hud-timer-bar').style.width = `${pct}%`;
+
+                    if (this.timeLeft <= 0) {
+                        clearInterval(this.timerInterval);
+                        this.finishGame();
+                    }
+                }, 100);
+            }
+
+            quitGame() {
+                clearInterval(this.timerInterval);
+                this.goHome();
+            }
+
+            goHome() {
+                clearInterval(this.timerInterval);
+                document.getElementById('screen-play').classList.add('hidden');
+                document.getElementById('screen-result').classList.add('hidden');
+                document.getElementById('screen-home').classList.remove('hidden');
+                this.updateHomeStats();
+                this.selectCategory(this.selectedCategory);
+            }
+
+            renderQuestion() {
+                this.isAnswered = false;
+                this.showHint = false;
+
+                if (this.currentIndex >= this.questionPool.length) {
+                    if (this.currentMode === 'timeattack') {
+                        this.questionPool = this.shuffleArray(this.questionPool);
+                        this.currentIndex = 0;
+                    } else {
+                        this.finishGame();
+                        return;
+                    }
+                }
+
+                this.currentQuestion = this.questionPool[this.currentIndex];
+                const q = this.currentQuestion;
+
+                // ステージ進捗更新
+                if (this.currentMode === 'stage') {
+                    const num = this.currentIndex + 1;
+                    document.getElementById('hud-q-current').textContent = num;
+                    document.getElementById('hud-stage-bar').style.width = `${(num / this.questionPool.length) * 100}%`;
+                }
+
+                // カテゴリー表示（ライトモード高コントラスト）
+                const catMap = {
+                    infinitive: { label: '🎯 不定詞', cls: 'bg-blue-50 text-blue-700 border-blue-200' },
+                    gerund: { label: '⚡ 動名詞', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+                    participle: { label: '🧩 分詞', cls: 'bg-amber-50 text-amber-800 border-amber-200' }
+                };
+                const catInfo = catMap[q.category];
+                const catEl = document.getElementById('q-category-tag');
+                catEl.textContent = catInfo.label;
+                catEl.className = `px-2.5 sm:px-3 py-1 rounded-full text-xs font-extrabold border ${catInfo.cls}`;
+
+                document.getElementById('q-type-tag').textContent = q.type;
+                document.getElementById('q-prompt').textContent = q.prompt;
+
+                // ヒント初期化
+                const hintEl = document.getElementById('q-hint');
+                hintEl.textContent = `💡 ${q.hint}`;
+                hintEl.classList.add('hidden');
+                document.getElementById('hint-toggle-label').textContent = '和訳ヒントを表示';
+
+                // 解説エリア非表示
+                document.getElementById('feedback-box').classList.add('hidden');
+
+                // 選択肢シャッフル
+                const indexedChoices = q.choices.map((text, idx) => ({
+                    text,
+                    isCorrect: idx === q.answer
+                }));
+                this.shuffledChoices = this.shuffleArray(indexedChoices);
+
+                const grid = document.getElementById('choices-grid');
+                grid.innerHTML = '';
+
+                this.shuffledChoices.forEach((choice, i) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'choice-btn group flex items-center gap-3 p-4 rounded-2xl bg-white hover:bg-blue-50/70 border-2 border-slate-300 hover:border-blue-500 text-left transition-all shadow-sm active:scale-[0.98]';
+                    btn.innerHTML = `
+                        <span class="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-blue-600 text-slate-700 group-hover:text-white font-black text-xs flex items-center justify-center shrink-0 transition-colors">
+                            ${i + 1}
+                        </span>
+                        <span class="text-base sm:text-lg font-extrabold text-slate-900">${choice.text}</span>
+                    `;
+                    btn.onclick = () => this.handleAnswer(i);
+                    grid.appendChild(btn);
+                });
+            }
+
+            toggleHint() {
+                this.showHint = !this.showHint;
+                const hintEl = document.getElementById('q-hint');
+                const labelEl = document.getElementById('hint-toggle-label');
+                if (this.showHint) {
+                    hintEl.classList.remove('hidden');
+                    labelEl.textContent = 'ヒントを隠す';
+                } else {
+                    hintEl.classList.add('hidden');
+                    labelEl.textContent = '和訳ヒントを表示';
+                }
+            }
+
+            handleAnswer(selectedIndex) {
+                if (this.isAnswered) return;
+                this.isAnswered = true;
+
+                const chosen = this.shuffledChoices[selectedIndex];
+                const isCorrect = chosen.isCorrect;
+                const q = this.currentQuestion;
+
+                this.sessionTotal++;
+                this.state.totalAnswered++;
+
+                const buttons = document.querySelectorAll('.choice-btn');
+                buttons.forEach((btn, idx) => {
+                    btn.disabled = true;
+                    const item = this.shuffledChoices[idx];
+                    const numBadge = btn.querySelector('span:first-child');
+                    const textSpan = btn.querySelector('span:last-child');
+
+                    if (item.isCorrect) {
+                        btn.className = 'choice-btn flex items-center gap-3 p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-600 text-left shadow-sm';
+                        if (numBadge) numBadge.className = 'w-7 h-7 rounded-lg bg-emerald-600 text-white font-black text-xs flex items-center justify-center shrink-0';
+                        if (textSpan) textSpan.className = 'text-base sm:text-lg font-black text-emerald-950';
+                    } else if (idx === selectedIndex && !isCorrect) {
+                        btn.className = 'choice-btn flex items-center gap-3 p-4 rounded-2xl bg-rose-100 border-2 border-rose-600 text-left';
+                        if (numBadge) numBadge.className = 'w-7 h-7 rounded-lg bg-rose-600 text-white font-black text-xs flex items-center justify-center shrink-0';
+                        if (textSpan) textSpan.className = 'text-base sm:text-lg font-black text-rose-950';
+                    } else {
+                        btn.className = 'choice-btn flex items-center gap-3 p-4 rounded-2xl bg-slate-50 border-2 border-slate-200 text-left opacity-55';
+                    }
+                });
+
+                const card = document.getElementById('question-card');
+
+                if (isCorrect) {
+                    this.sessionCorrect++;
+                    this.state.totalCorrect++;
+                    this.combo++;
+                    if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+
+                    const multiplier = this.combo >= 10 ? 2.0 : (this.combo >= 5 ? 1.5 : 1.0);
+                    const gained = Math.round(100 * multiplier);
+                    this.score += gained;
+
+                    let timeBonusMsg = '';
+                    if (this.currentMode === 'timeattack' && this.combo % 5 === 0) {
+                        this.timeLeft = Math.min(60.0, this.timeLeft + 2.0);
+                        timeBonusMsg = ' (+2.0s!)';
+                    }
+
+                    this.sfx.playCorrect(this.combo);
+                    this.spawnFloatingScore(`+${gained}${timeBonusMsg}`, 'text-emerald-600');
+
+                    this.state.weakIds = this.state.weakIds.filter(id => id !== q.id);
+                } else {
+                    this.combo = 0;
+                    this.sfx.playWrong();
+                    card.classList.remove('animate-shake');
+                    void card.offsetWidth;
+                    card.classList.add('animate-shake');
+
+                    if (!this.sessionMissed.some(m => m.id === q.id)) {
+                        this.sessionMissed.push(q);
+                    }
+                    if (!this.state.weakIds.includes(q.id)) {
+                        this.state.weakIds.push(q.id);
+                    }
+                }
+
+                document.getElementById('hud-score').textContent = this.score;
+                this.updateComboUI();
+                this.saveState();
+
+                if (this.currentMode === 'timeattack') {
+                    this.showFeedbackBox(isCorrect, q, true);
+                    setTimeout(() => {
+                        if (this.timeLeft > 0 && !document.getElementById('screen-play').classList.contains('hidden')) {
+                            this.nextQuestion();
+                        }
+                    }, isCorrect ? 450 : 1300);
+                } else {
+                    this.showFeedbackBox(isCorrect, q, false);
+                }
+            }
+
+            showFeedbackBox(isCorrect, q, isAutoAdvance) {
+                const fbBox = document.getElementById('feedback-box');
+                const badge = document.getElementById('fb-status-badge');
+                const formula = document.getElementById('fb-formula');
+                const exp = document.getElementById('fb-explanation');
+                const nextBtn = document.getElementById('next-q-btn');
+
+                if (isCorrect) {
+                    badge.textContent = '⭕ 正解！';
+                    badge.className = 'px-3 py-1 rounded-lg text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300';
+                } else {
+                    badge.textContent = '❌ 不正解';
+                    badge.className = 'px-3 py-1 rounded-lg text-xs font-black bg-rose-100 text-rose-800 border border-rose-300';
+                }
+
+                formula.textContent = `【重要公式】 ${q.formula}`;
+                exp.textContent = q.explanation;
+
+                if (isAutoAdvance) {
+                    nextBtn.classList.add('hidden');
+                } else {
+                    nextBtn.classList.remove('hidden');
+                    nextBtn.textContent = (this.currentIndex + 1 >= this.questionPool.length)
+                        ? '結果を見る [Enter] 🏆'
+                        : '次の問題へ [Enter] →';
+                }
+
+                fbBox.classList.remove('hidden');
+            }
+
+            nextQuestion() {
+                this.currentIndex++;
+                this.renderQuestion();
+            }
+
+            updateComboUI() {
+                const badge = document.getElementById('combo-badge');
+                const card = document.getElementById('question-card');
+                if (this.combo >= 2) {
+                    badge.classList.remove('hidden');
+                    document.getElementById('hud-combo').textContent = this.combo;
+                } else {
+                    badge.classList.add('hidden');
+                }
+
+                if (this.combo >= 5) {
+                    card.classList.add('fever-border');
+                } else {
+                    card.classList.remove('fever-border');
+                }
+            }
+
+            spawnFloatingScore(text, colorClass) {
+                const container = document.getElementById('floating-score-container');
+                const el = document.createElement('div');
+                el.className = `floating-score font-black text-sm sm:text-base whitespace-nowrap ${colorClass}`;
+                el.textContent = text;
+                container.appendChild(el);
+                setTimeout(() => el.remove(), 800);
+            }
+
+            finishGame() {
+                clearInterval(this.timerInterval);
+                this.sfx.playLevelUp();
+
+                document.getElementById('screen-play').classList.add('hidden');
+                document.getElementById('screen-result').classList.remove('hidden');
+
+                const accuracy = this.sessionTotal > 0
+                    ? Math.round((this.sessionCorrect / this.sessionTotal) * 100)
+                    : 0;
+
+                const gainedXp = Math.round(this.score * 0.15) + (this.sessionCorrect * 10);
+                this.state.xp += gainedXp;
+
+                if (this.currentMode === 'timeattack' && this.score > this.state.bestTimeAttack) {
+                    this.state.bestTimeAttack = this.score;
+                }
+                this.saveState();
+
+                document.getElementById('res-score').textContent = this.score;
+                document.getElementById('res-accuracy').textContent = `${accuracy}%`;
+                document.getElementById('res-max-combo').textContent = this.maxCombo;
+                document.getElementById('res-gained-xp').textContent = `+${gainedXp} XP`;
+
+                // S / A / B / C ランク評価
+                const rankEl = document.getElementById('res-rank-letter');
+                if (accuracy === 100 && this.sessionTotal > 0) {
+                    rankEl.textContent = 'S';
+                    rankEl.className = 'text-4xl sm:text-5xl font-black text-amber-500';
+                    document.getElementById('res-title').textContent = 'ランク S：パーフェクト達成！';
+                    document.getElementById('res-subtitle').textContent = '全問正解！準動詞の語法を完全に使いこなしています！';
+                } else if (accuracy >= 80) {
+                    rankEl.textContent = 'A';
+                    rankEl.className = 'text-4xl sm:text-5xl font-black text-emerald-600';
+                    document.getElementById('res-title').textContent = 'ランク A：エクセレント！';
+                    document.getElementById('res-subtitle').textContent = '高得点クリア！テスト本番でも高得点が期待できます！';
+                } else if (accuracy >= 60) {
+                    rankEl.textContent = 'B';
+                    rankEl.className = 'text-4xl sm:text-5xl font-black text-blue-600';
+                    document.getElementById('res-title').textContent = 'ランク B：ナイスファイト！';
+                    document.getElementById('res-subtitle').textContent = 'あと一歩！間違えた公式を確認してランクSを目指そう！';
+                } else {
+                    rankEl.textContent = 'C';
+                    rankEl.className = 'text-4xl sm:text-5xl font-black text-slate-600';
+                    document.getElementById('res-title').textContent = 'ランク C：トレーニング完了！';
+                    document.getElementById('res-subtitle').textContent = '下の要復習リストから公式を暗記して再挑戦しよう！';
+                }
+
+                // 間違えた問題の一覧表示
+                const missedSection = document.getElementById('res-missed-section');
+                const missedList = document.getElementById('res-missed-list');
+                if (this.sessionMissed.length > 0) {
+                    missedSection.classList.remove('hidden');
+                    document.getElementById('res-missed-count').textContent = this.sessionMissed.length;
+                    missedList.innerHTML = this.sessionMissed.map(m => `
+                        <div class="bg-white border border-rose-200 rounded-xl p-3 text-xs space-y-1 shadow-sm">
+                            <div class="font-extrabold text-slate-900">${m.prompt}</div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-emerald-700 font-black">正解: ${m.choices[m.answer]}</span>
+                                <span class="text-sky-800 bg-sky-50 px-2 py-0.5 rounded font-bold border border-sky-200">${m.formula}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    missedSection.classList.add('hidden');
+                }
+            }
+
+            retryMissedFromResult() {
+                if (this.sessionMissed.length === 0) return;
+                this.startGame('stage', [...this.sessionMissed]);
+            }
+
+            restartSameMode() {
+                this.startGame(this.currentMode);
+            }
+
+            // ==================== 暗記カード帳モーダル ====================
+            openReferenceModal() {
+                document.getElementById('modal-reference').classList.remove('hidden');
+                document.getElementById('ref-search-input').value = '';
+                this.switchRefTab(this.currentRefTab);
+            }
+
+            closeReferenceModal() {
+                document.getElementById('modal-reference').classList.add('hidden');
+            }
+
+            switchRefTab(cat) {
+                this.currentRefTab = cat;
+                document.getElementById('ref-search-input').value = '';
+
+                ['infinitive', 'gerund', 'participle'].forEach(key => {
+                    const tab = document.getElementById(`ref-tab-${key}`);
+                    if (key === cat) {
+                        tab.className = 'ref-tab px-4 py-2 text-xs sm:text-sm font-black border-b-2 border-blue-600 text-blue-700 whitespace-nowrap';
+                    } else {
+                        tab.className = 'ref-tab px-4 py-2 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap';
+                    }
+                });
+
+                this.renderRefSections(REFERENCE_DATA[cat]);
+            }
+
+            filterRefContent(query) {
+                const q = query.trim().toLowerCase();
+                if (!q) {
+                    this.renderRefSections(REFERENCE_DATA[this.currentRefTab]);
+                    return;
+                }
+
+                // 全カテゴリーから横断検索
+                const allSections = [
+                    ...REFERENCE_DATA.infinitive,
+                    ...REFERENCE_DATA.gerund,
+                    ...REFERENCE_DATA.participle
+                ];
+
+                const filtered = allSections.map(sec => ({
+                    title: sec.title,
+                    items: sec.items.filter(item =>
+                        item.formula.toLowerCase().includes(q) ||
+                        item.desc.toLowerCase().includes(q)
+                    )
+                })).filter(sec => sec.items.length > 0);
+
+                this.renderRefSections(filtered);
+            }
+
+            renderRefSections(sections) {
+                const container = document.getElementById('ref-content');
+                if (sections.length === 0) {
+                    container.innerHTML = `<div class="text-center py-8 text-slate-500 font-bold">一致する公式が見つかりませんでした。</div>`;
+                    return;
+                }
+
+                container.innerHTML = sections.map(sec => `
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5 shadow-sm">
+                        <h3 class="font-black text-blue-800 text-xs sm:text-sm">${sec.title}</h3>
+                        <div class="divide-y divide-slate-100">
+                            ${sec.items.map(item => `
+                                <div class="py-2.5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                                    <span class="font-extrabold text-slate-900 bg-sky-50 border border-sky-200 px-2.5 py-0.5 rounded-lg text-xs sm:text-sm inline-block w-fit">${item.formula}</span>
+                                    <span class="text-slate-600 font-semibold text-xs">${item.desc}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // ==================== キーボードショートカット ====================
+            bindKeyboard() {
+                document.addEventListener('keydown', (e) => {
+                    if (!document.getElementById('modal-reference').classList.contains('hidden')) {
+                        if (e.key === 'Escape') this.closeReferenceModal();
+                        return;
+                    }
+
+                    if (document.getElementById('screen-play').classList.contains('hidden')) return;
+
+                    if (!this.isAnswered) {
+                        if (['1', '2', '3', '4'].includes(e.key)) {
+                            const idx = parseInt(e.key, 10) - 1;
+                            if (idx < this.shuffledChoices.length) {
+                                this.handleAnswer(idx);
+                            }
+                        } else if (e.key.toLowerCase() === 'h') {
+                            this.toggleHint();
+                        }
+                    } else if (this.currentMode === 'stage') {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            this.nextQuestion();
+                        }
+                    }
+                });
+            }
+        }
+
+        // アプリ起動
+        let app;
+        window.onload = () => {
+            app = new VerbalsQuestApp();
+        };
+    </script>
+</body>
+</html>
